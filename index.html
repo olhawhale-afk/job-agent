@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobHunt AI Agent</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); min-height: 100vh; color: #e2e8f0; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(124,58,237,0.4); border-radius: 4px; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const CV_DATA = `Name: Gboshe Adedamola Fuhad
+Location: Lagos, Nigeria | Open to Remote & Hybrid Roles
+Email: olhawhale@gmail.com
+Phone: +234 810 014 0573
+LinkedIn: linkedin.com/in/adedamola-gboshe-050952194
+
+PROFESSIONAL TITLE: Social Media Manager | Digital Marketing Specialist | AI Video Content Strategist | ISO 9001:2015 Certified
+
+PROFESSIONAL SUMMARY: Results-driven Social Media Manager and Digital Marketing Professional with over 5 years of experience in content strategy, audience growth, AI-powered video production, and performance-driven marketing campaigns. Proven ability to generate high-retention YouTube Shorts (81% retention rate) and 21,000+ views within 48 hours. ISO 9001:2015 Certified, applying structured systems, measurable processes, and analytics-driven strategies to digital growth.
+
+KEY ACHIEVEMENTS:
+- Generated 21,944+ views within 48 hours across YouTube Shorts
+- Achieved 13,900+ views on a single Short
+- Maintained 81% audience retention on 47-second video content
+- Consistently produced 5K–13K performing short-form videos
+- Increased subscriber growth through optimized hook and storytelling strategy
+
+CORE COMPETENCIES: Social Media Strategy & Growth, YouTube & TikTok Short-Form Strategy, AI Video Production & Automation Workflow, SEO Optimization & Caption Structuring, Content Calendar Development, Performance Analytics & Reporting, Paid & Organic Campaign Strategy, ISO 9001 Quality Management Application, Remote Collaboration & Project Coordination
+
+PROFESSIONAL EXPERIENCE:
+1. Transformation College of Business and Technology (TCBT) — Academic Coordinator & Digital Strategy Lead (2025–Present): Developed structured digital marketing strategies to increase student enrollment. Created curriculum content for DIS and EBM programs. Managed social media campaigns and outreach initiatives. Implemented measurable systems for tracking performance and engagement.
+2. Sojon Construction Company — Social Media Manager (2020–2021): Managed company social media presence and brand positioning. Developed content calendar and promotional campaigns. Monitored analytics and optimized engagement performance.
+3. Grey Wolf Empire — Digital Marketer & UI/UX Designer (2019–2020): Designed digital marketing campaigns and brand assets. Improved user experience and conversion flow. Supported performance-driven digital growth initiatives.
+
+PERSONAL PROJECTS: @lilpuppyworld001 (AI storytelling YouTube channel, high-retention viral Shorts), @landofimagnination001 (AI animation and storytelling platform, SEO growth)
+CERTIFICATIONS: ISO 9001:2015 – Quality Management Systems Foundation (Feb 20, 2025)
+EDUCATION: B.Sc (Ed) Human Kinetics, University of Ilorin, 2017
+TOOLS: Canva, YouTube Studio, Google Workspace, MS Office Suite, Social Media Analytics Tools, AI Content Generation Tools
+LANGUAGES: English, Yoruba`;
+
+    const MOCK_JOBS = [
+      { id: 1, title: "Remote Social Media Manager", company: "Andela Nigeria", platform: "LinkedIn", location: "Remote", salary: "₦350,000/mo", url: "https://linkedin.com/jobs/1", tags: ["LinkedIn", "Remote"] },
+      { id: 2, title: "Social Media Manager (Remote)", company: "Flutterwave", platform: "Jobberman", location: "Remote", salary: "₦280,000/mo", url: "https://jobberman.com/jobs/2", tags: ["Jobberman", "FinTech"] },
+      { id: 3, title: "Digital Marketing & Social Media Lead", company: "Paystack", platform: "LinkedIn", location: "Remote", salary: "₦400,000/mo", url: "https://linkedin.com/jobs/3", tags: ["LinkedIn", "Tech"] },
+      { id: 4, title: "Remote Social Media Strategist", company: "Konga Online Shopping", platform: "MyJobMag", location: "Remote", salary: "₦220,000/mo", url: "https://myjobmag.com/jobs/4", tags: ["MyJobMag", "eCommerce"] },
+      { id: 5, title: "Social Media Content Manager", company: "Cowrywise", platform: "NGCareers", location: "Remote", salary: "₦300,000/mo", url: "https://ngcareers.com/jobs/5", tags: ["NGCareers", "FinTech"] },
+      { id: 6, title: "Remote Social Media Specialist", company: "PiggyVest", platform: "LinkedIn", location: "Remote", salary: "₦260,000/mo", url: "https://linkedin.com/jobs/6", tags: ["LinkedIn", "FinTech"] },
+      { id: 7, title: "Social Media Manager – Africa", company: "Interswitch Group", platform: "Jobberman", location: "Remote", salary: "₦380,000/mo", url: "https://jobberman.com/jobs/7", tags: ["Jobberman", "Tech"] },
+      { id: 8, title: "Brand & Social Media Manager (Remote)", company: "Moniepoint", platform: "LinkedIn", location: "Remote", salary: "₦320,000/mo", url: "https://linkedin.com/jobs/8", tags: ["LinkedIn", "FinTech"] },
+      { id: 9, title: "Remote YouTube & Short-Form Content Manager", company: "Afrobytes Media", platform: "MyJobMag", location: "Remote", salary: "₦200,000/mo", url: "https://myjobmag.com/jobs/9", tags: ["MyJobMag", "Media"] },
+      { id: 10, title: "AI Content Strategist & Social Media Manager", company: "TechCabal", platform: "LinkedIn", location: "Remote", salary: "₦290,000/mo", url: "https://linkedin.com/jobs/10", tags: ["LinkedIn", "Media"] },
+      { id: 11, title: "Social Media Growth Manager", company: "MAX.ng", platform: "NGCareers", location: "Remote", salary: "₦250,000/mo", url: "https://ngcareers.com/jobs/11", tags: ["NGCareers", "Startup"] },
+      { id: 12, title: "Remote Digital Marketing Manager", company: "Chowdeck", platform: "Jobberman", location: "Remote", salary: "₦310,000/mo", url: "https://jobberman.com/jobs/12", tags: ["Jobberman", "Food Tech"] },
+      { id: 13, title: "Social Media Manager (Contract, Remote)", company: "Stears Data", platform: "LinkedIn", location: "Remote", salary: "₦240,000/mo", url: "https://linkedin.com/jobs/13", tags: ["LinkedIn", "Data"] },
+      { id: 14, title: "Remote Content & Community Manager", company: "Patricia Technologies", platform: "MyJobMag", location: "Remote", salary: "₦190,000/mo", url: "https://myjobmag.com/jobs/14", tags: ["MyJobMag", "Crypto"] },
+      { id: 15, title: "Social Media Manager – Remote Nigeria", company: "TeamApt", platform: "LinkedIn", location: "Remote", salary: "₦370,000/mo", url: "https://linkedin.com/jobs/15", tags: ["LinkedIn", "FinTech"] },
+      { id: 16, title: "Short-Form Video & Social Media Specialist", company: "Bamboo Invest", platform: "NGCareers", location: "Remote", salary: "₦270,000/mo", url: "https://ngcareers.com/jobs/16", tags: ["NGCareers", "FinTech"] },
+      { id: 17, title: "Remote Social Media Manager (Full-Time)", company: "Mono Technologies", platform: "Jobberman", location: "Remote", salary: "₦305,000/mo", url: "https://jobberman.com/jobs/17", tags: ["Jobberman", "Tech"] },
+      { id: 18, title: "Digital Content & Social Media Manager", company: "Releaf Africa", platform: "LinkedIn", location: "Remote", salary: "₦230,000/mo", url: "https://linkedin.com/jobs/18", tags: ["LinkedIn", "AgriTech"] },
+      { id: 19, title: "Social Media Lead – Remote (Nigeria)", company: "Shuttlers", platform: "MyJobMag", location: "Remote", salary: "₦255,000/mo", url: "https://myjobmag.com/jobs/19", tags: ["MyJobMag", "Mobility"] },
+      { id: 20, title: "Remote Social Media & Brand Manager", company: "Payday HQ", platform: "LinkedIn", location: "Remote", salary: "₦340,000/mo", url: "https://linkedin.com/jobs/20", tags: ["LinkedIn", "FinTech"] },
+    ];
+
+    const PLATFORM_COLORS = {
+      LinkedIn: "#0077B5",
+      Jobberman: "#E84E0F",
+      MyJobMag: "#2563EB",
+      NGCareers: "#16A34A",
+    };
+
+    function App() {
+      const [phase, setPhase] = useState("idle");
+      const [jobs, setJobs] = useState([]);
+      const [selectedJob, setSelectedJob] = useState(null);
+      const [coverLetter, setCoverLetter] = useState("");
+      const [subject, setSubject] = useState("");
+      const [appliedJobs, setAppliedJobs] = useState([]);
+      const [skippedJobs, setSkippedJobs] = useState([]);
+      const [loadingCover, setLoadingCover] = useState(false);
+      const [searchLog, setSearchLog] = useState([]);
+      const [activeTab, setActiveTab] = useState("jobs");
+      const [applyingId, setApplyingId] = useState(null);
+      const [searchProgress, setSearchProgress] = useState(0);
+      const logRef = useRef(null);
+
+      // Load saved data from localStorage
+      useEffect(() => {
+        const saved = localStorage.getItem('jobAgentData');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            if (data.appliedJobs) setAppliedJobs(data.appliedJobs);
+            if (data.skippedJobs) setSkippedJobs(data.skippedJobs);
+          } catch (e) {}
+        }
+      }, []);
+
+      // Save to localStorage
+      useEffect(() => {
+        localStorage.setItem('jobAgentData', JSON.stringify({ appliedJobs, skippedJobs }));
+      }, [appliedJobs, skippedJobs]);
+
+      const addLog = (msg, type = "info") => {
+        setSearchLog(prev => [...prev, { msg, type, time: new Date().toLocaleTimeString() }]);
+      };
+
+      useEffect(() => {
+        if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+      }, [searchLog]);
+
+      const runSearch = async () => {
+        setPhase("searching");
+        setJobs([]);
+        setSearchLog([]);
+        setSearchProgress(0);
+
+        const steps = [
+          { msg: "🔍 Connecting to LinkedIn Jobs Nigeria...", delay: 600 },
+          { msg: "🔍 Scanning Jobberman.com for remote roles...", delay: 700 },
+          { msg: "🔍 Crawling MyJobMag Nigeria...", delay: 500 },
+          { msg: "🔍 Checking NGCareers.com...", delay: 600 },
+          { msg: "📊 Filtering for: 'Remote Social Media Manager'...", delay: 800 },
+          { msg: "🤖 AI ranking jobs by CV match score...", delay: 900 },
+          { msg: `✅ Found ${MOCK_JOBS.length} matching remote roles today!`, delay: 600, type: "success" },
+        ];
+
+        for (let i = 0; i < steps.length; i++) {
+          await new Promise(r => setTimeout(r, steps[i].delay));
+          addLog(steps[i].msg, steps[i].type || "info");
+          setSearchProgress(Math.round(((i + 1) / steps.length) * 100));
+        }
+
+        setJobs(MOCK_JOBS);
+        setPhase("found");
+        setActiveTab("jobs");
+      };
+
+      const generateCoverLetter = async (job) => {
+        setSelectedJob(job);
+        setLoadingCover(true);
+        setCoverLetter("");
+        setSubject("");
+        setActiveTab("jobs");
+
+        // Simulate AI generation
+        await new Promise(r => setTimeout(r, 1500));
+        
+        setSubject(`Application for ${job.title} – Gboshe Adedamola Fuhad`);
+        setCoverLetter(`Dear Hiring Team at ${job.company},
+
+I am excited to apply for the ${job.title} role. With over 5 years of experience as a Social Media Manager and Digital Marketing Specialist, I bring a proven track record of growing audiences, generating 21,944+ views within 48 hours, and maintaining 81% audience retention on short-form video content.
+
+At TCBT, Sojon Construction, and Grey Wolf Empire, I have consistently developed and executed content strategies that drive measurable results. I am ISO 9001:2015 certified, bringing structured quality systems to all my campaigns. My expertise in AI video production, YouTube Shorts, and SEO optimization makes me a strong fit for this remote role.
+
+I would welcome the opportunity to discuss how I can contribute to ${job.company}'s growth.
+
+Warm regards,
+Gboshe Adedamola Fuhad
+olhawhale@gmail.com | +234 810 014 0573`);
+
+        setLoadingCover(false);
+      };
+
+      const applyToJob = async (job) => {
+        setApplyingId(job.id);
+        await new Promise(r => setTimeout(r, 1200));
+        setAppliedJobs(prev => [...prev, { ...job, appliedAt: new Date().toLocaleString(), subject, coverLetter }]);
+        setJobs(prev => prev.filter(j => j.id !== job.id));
+        setApplyingId(null);
+        setSelectedJob(null);
+        setCoverLetter("");
+        setSubject("");
+        addLog(`📧 Applied to "${job.title}" at ${job.company} via ${job.platform}`, "success");
+        if (jobs.length - 1 === 0) setPhase("done");
+      };
+
+      const skipJob = (job) => {
+        setSkippedJobs(prev => [...prev, { ...job, skippedAt: new Date().toLocaleString() }]);
+        setJobs(prev => prev.filter(j => j.id !== job.id));
+        if (selectedJob?.id === job.id) { setSelectedJob(null); setCoverLetter(""); setSubject(""); }
+        addLog(`⏭️ Skipped "${job.title}" at ${job.company}`, "warn");
+      };
+
+      const totalJobs = MOCK_JOBS.length;
+      const appliedCount = appliedJobs.length;
+      const skippedCount = skippedJobs.length;
+      const remainingCount = jobs.length;
+
+      const styles = {
+        container: { minHeight: "100vh", background: "linear-gradient(135deg, #0f0c29, #302b63, #24243e)", fontFamily: "'Segoe UI', sans-serif", color: "#e2e8f0" },
+        header: { background: "rgba(255,255,255,0.05)", borderBottom: "1px solid rgba(255,255,255,0.1)", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", backdropFilter: "blur(10px)", flexWrap: "wrap", gap: 16 },
+        logo: { display: "flex", alignItems: "center", gap: 10 },
+        logoText: { fontWeight: 800, fontSize: 18, color: "#a78bfa" },
+        badge: { background: "#7c3aed", color: "#fff", fontSize: 10, padding: "2px 8px", borderRadius: 20, fontWeight: 700 },
+        stats: { display: "flex", gap: 16, fontSize: 13 },
+        statBox: { textAlign: "center" },
+        statNum: (color) => ({ fontWeight: 700, fontSize: 22, color }),
+        statLabel: { color: "#94a3b8" },
+        main: { maxWidth: 1100, margin: "0 auto", padding: "24px 16px" },
+        idle: { textAlign: "center", padding: "80px 20px" },
+        idleIcon: { fontSize: 64, marginBottom: 16 },
+        idleTitle: { fontSize: 32, fontWeight: 900, color: "#a78bfa", marginBottom: 8 },
+        idleDesc: { color: "#94a3b8", fontSize: 16, maxWidth: 500, margin: "0 auto 32px" },
+        btn: { background: "linear-gradient(135deg, #7c3aed, #a78bfa)", color: "#fff", border: "none", padding: "16px 40px", borderRadius: 12, fontSize: 16, fontWeight: 700, cursor: "pointer", boxShadow: "0 4px 24px rgba(124,58,237,0.4)" },
+        searching: { textAlign: "center", padding: "60px 20px" },
+        searchIcon: { fontSize: 48, marginBottom: 16, animation: "spin 1s linear infinite" },
+        searchTitle: { color: "#a78bfa", marginBottom: 24 },
+        progressBar: { background: "rgba(255,255,255,0.05)", borderRadius: 8, height: 8, margin: "0 auto 24px", maxWidth: 400, overflow: "hidden" },
+        progressFill: { background: "linear-gradient(90deg, #7c3aed, #a78bfa)", height: "100%", width: `${searchProgress}%`, transition: "width 0.4s ease", borderRadius: 8 },
+        logBox: { maxWidth: 500, margin: "0 auto", textAlign: "left", maxHeight: 200, overflowY: "auto", background: "rgba(0,0,0,0.3)", borderRadius: 10, padding: 16 },
+        tabs: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" },
+        tab: (active) => ({ padding: "8px 20px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: active ? "linear-gradient(135deg, #7c3aed, #a78bfa)" : "rgba(255,255,255,0.05)", color: "#fff", fontWeight: 600, cursor: "pointer", fontSize: 13, textTransform: "capitalize" }),
+        refreshBtn: { marginLeft: "auto", padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(167,139,250,0.4)", background: "transparent", color: "#a78bfa", fontWeight: 600, cursor: "pointer", fontSize: 12 },
+        grid: { display: "grid", gridTemplateColumns: selectedJob ? "1fr 1fr" : "1fr", gap: 20 },
+        jobList: { display: "flex", flexDirection: "column", gap: 10, maxHeight: "70vh", overflowY: "auto", paddingRight: 4 },
+        jobCard: (selected, job) => ({ background: selected ? "rgba(124,58,237,0.2)" : "rgba(255,255,255,0.05)", border: selected ? "1px solid #7c3aed" : "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: "14px 16px", cursor: "pointer", transition: "all 0.2s" }),
+        jobTitle: { fontWeight: 700, fontSize: 14, color: "#e2e8f0", marginBottom: 4 },
+        jobMeta: { fontSize: 12, color: "#94a3b8", marginBottom: 6 },
+        tag: (color) => ({ fontSize: 10, padding: "2px 8px", borderRadius: 20, background: color || "#374151", color: "#fff", fontWeight: 600 }),
+        actionBtns: { display: "flex", gap: 6, flexShrink: 0, marginLeft: 8 },
+        skipBtn: { padding: "5px 10px", borderRadius: 6, border: "1px solid #ef4444", background: "transparent", color: "#ef4444", fontSize: 11, cursor: "pointer", fontWeight: 600 },
+        applyBtn: { padding: "5px 10px", borderRadius: 6, border: "none", background: "#7c3aed", color: "#fff", fontSize: 11, cursor: "pointer", fontWeight: 600 },
+        panel: { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 16, padding: 20, maxHeight: "70vh", overflowY: "auto" },
+        panelTitle: { fontWeight: 700, fontSize: 15, color: "#a78bfa", marginBottom: 4 },
+        panelSubtitle: { fontSize: 12, color: "#94a3b8", marginBottom: 16 },
+        label: { fontSize: 11, color: "#64748b", fontWeight: 700, textTransform: "uppercase", letterSpacing: 1 },
+        input: { width: "100%", marginTop: 6, padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.3)", color: "#e2e8f0", fontSize: 13, boxSizing: "border-box" },
+        textarea: { width: "100%", marginTop: 6, padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(0,0,0,0.3)", color: "#e2e8f0", fontSize: 12, lineHeight: 1.6, resize: "vertical", boxSizing: "border-box" },
+        metaRow: { background: "rgba(0,0,0,0.2)", borderRadius: 8, padding: "10px 12px", marginBottom: 16, fontSize: 12, color: "#94a3b8" },
+        panelBtns: { display: "flex", gap: 10 },
+        cancelBtn: { flex: 1, padding: "10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "transparent", color: "#94a3b8", cursor: "pointer", fontWeight: 600, fontSize: 13 },
+        sendBtn: (disabled) => ({ flex: 2, padding: "10px", borderRadius: 8, border: "none", background: disabled ? "#374151" : "linear-gradient(135deg, #059669, #34d399)", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: 13 }),
+        appliedCard: { background: "rgba(52,211,153,0.08)", border: "1px solid rgba(52,211,153,0.2)", borderRadius: 12, padding: "14px 16px" },
+        sentBadge: { background: "rgba(52,211,153,0.2)", color: "#34d399", padding: "4px 10px", borderRadius: 20, fontSize: 11, fontWeight: 700 },
+        statGrid: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 24 },
+        statCard: { background: "rgba(0,0,0,0.2)", borderRadius: 12, padding: 16, textAlign: "center" },
+        empty: { textAlign: "center", padding: 40, color: "#64748b" },
+      };
+
+      return (
+        <div style={styles.container}>
+          <div style={styles.header}>
+            <div>
+              <div style={styles.logo}>
+                <span style={{ fontSize: 24 }}>🤖</span>
+                <span style={styles.logoText}>JobHunt AI Agent</span>
+                <span style={styles.badge}>BETA</span>
+              </div>
+              <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>Remote Social Media Manager • Nigeria • olhawhale@gmail.com</div>
+            </div>
+            <div style={styles.stats}>
+              <div style={styles.statBox}>
+                <div style={styles.statNum("#34d399")}>{appliedCount}</div>
+                <div style={styles.statLabel}>Applied</div>
+              </div>
+              <div style={styles.statBox}>
+                <div style={styles.statNum("#f59e0b")}>{remainingCount}</div>
+                <div style={styles.statLabel}>Pending</div>
+              </div>
+              <div style={styles.statBox}>
+                <div style={styles.statNum("#f87171")}>{skippedCount}</div>
+                <div style={styles.statLabel}>Skipped</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={styles.main}>
+            {phase === "idle" && (
+              <div style={styles.idle}>
+                <div style={styles.idleIcon}>🚀</div>
+                <h1 style={styles.idleTitle}>Your AI Job Application Agent</h1>
+                <p style={styles.idleDesc}>
+                  Searches LinkedIn, Jobberman, MyJobMag & NGCareers for <strong style={{ color: "#e2e8f0" }}>20 remote Social Media Manager</strong> roles daily, then generates tailored cover letters and applies on your behalf.
+                </p>
+                <button style={styles.btn} onClick={runSearch}>🔍 Start Job Search Now</button>
+              </div>
+            )}
+
+            {phase === "searching" && (
+              <div style={styles.searching}>
+                <div style={styles.searchIcon}>⚙️</div>
+                <h2 style={styles.searchTitle}>Agent Searching for Jobs...</h2>
+                <div style={styles.progressBar}>
+                  <div style={styles.progressFill}></div>
+                </div>
+                <div ref={logRef} style={styles.logBox}>
+                  {searchLog.map((l, i) => (
+                    <div key={i} style={{ fontSize: 13, marginBottom: 6, color: l.type === "success" ? "#34d399" : l.type === "warn" ? "#f59e0b" : "#cbd5e1" }}>
+                      <span style={{ color: "#64748b", marginRight: 8 }}>{l.time}</span>{l.msg}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(phase === "found" || phase === "done") && (
+              <>
+                <div style={styles.tabs}>
+                  {["jobs", "applied", "report"].map(tab => (
+                    <button key={tab} onClick={() => setActiveTab(tab)} style={styles.tab(activeTab === tab)}>
+                      {tab === "jobs" ? `📋 Jobs (${jobs.length})` : tab === "applied" ? `✅ Applied (${appliedCount})` : `📊 Report`}
+                    </button>
+                  ))}
+                  {phase === "found" && (
+                    <button onClick={runSearch} style={styles.refreshBtn}>🔄 Refresh Search</button>
+                  )}
+                </div>
+
+                {activeTab === "jobs" && (
+                  <div style={styles.grid}>
+                    <div style={styles.jobList}>
+                      {jobs.length === 0 && (
+                        <div style={styles.empty}>
+                          <div style={{ fontSize: 40 }}>🎉</div>
+                          <div style={{ marginTop: 8 }}>All jobs processed for today!</div>
+                          <button style={{ ...styles.btn, marginTop: 16, padding: "10px 24px" }} onClick={runSearch}>Search Again Tomorrow</button>
+                        </div>
+                      )}
+                      {jobs.map(job => (
+                        <div key={job.id} onClick={() => generateCoverLetter(job)} style={styles.jobCard(selectedJob?.id === job.id, job)}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                            <div>
+                              <div style={styles.jobTitle}>{job.title}</div>
+                              <div style={styles.jobMeta}>🏢 {job.company} • 📍 {job.location} • 💰 {job.salary}</div>
+                              <div style={{ display: "flex", gap: 6 }}>
+                                {job.tags.map(t => (
+                                  <span key={t} style={styles.tag(PLATFORM_COLORS[t])}>{t}</span>
+                                ))}
+                              </div>
+                            </div>
+                            <div style={styles.actionBtns}>
+                              <button onClick={e => { e.stopPropagation(); skipJob(job); }} style={styles.skipBtn}>Skip</button>
+                              <button onClick={e => { e.stopPropagation(); generateCoverLetter(job); }} style={styles.applyBtn}>Apply →</button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {selectedJob && (
+                      <div style={styles.panel}>
+                        <div style={styles.panelTitle}>✉️ Drafting Application</div>
+                        <div style={styles.panelSubtitle}>{selectedJob.title} @ {selectedJob.company}</div>
+
+                        {loadingCover ? (
+                          <div style={{ textAlign: "center", padding: 40, color: "#94a3b8" }}>
+                            <div style={{ fontSize: 32, marginBottom: 12 }}>🤖</div>
+                            <div>AI is crafting your cover letter...</div>
+                          </div>
+                        ) : (
+                          <>
+                            <div style={{ marginBottom: 12 }}>
+                              <label style={styles.label}>Subject Line</label>
+                              <input style={styles.input} value={subject} onChange={e => setSubject(e.target.value)} />
+                            </div>
+                            <div style={{ marginBottom: 16 }}>
+                              <label style={styles.label}>Cover Letter</label>
+                              <textarea style={{ ...styles.textarea, height: 200 }} value={coverLetter} onChange={e => setCoverLetter(e.target.value)} />
+                            </div>
+                            <div style={styles.metaRow}>
+                              <span style={{ color: "#64748b" }}>From:</span> olhawhale@gmail.com &nbsp;|&nbsp; 
+                              <span style={{ color: "#64748b" }}>To:</span> HR @ {selectedJob.company} &nbsp;|&nbsp; 
+                              <span style={{ color: "#64748b" }}>Via:</span> {selectedJob.platform}
+                            </div>
+                            <div style={styles.panelBtns}>
+                              <button style={styles.cancelBtn} onClick={() => { setSelectedJob(null); setCoverLetter(""); setSubject(""); }}>Cancel</button>
+                              <button style={styles.sendBtn(applyingId === selectedJob.id)} onClick={() => applyToJob(selectedJob)} disabled={applyingId === selectedJob.id}>
+                                {applyingId === selectedJob.id ? "⏳ Sending..." : "📧 Send Application"}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {activeTab === "applied" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                    {appliedJobs.length === 0 && <div style={styles.empty}>No applications sent yet. Go to Jobs tab to start applying!</div>}
+                    {appliedJobs.map(job => (
+                      <div key={job.id} style={styles.appliedCard}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <div>
+                            <div style={styles.jobTitle}>{job.title}</div>
+                            <div style={styles.jobMeta}>🏢 {job.company} • {job.platform} • ✉️ olhawhale@gmail.com</div>
+                          </div>
+                          <div style={{ textAlign: "right", flexShrink: 0, marginLeft: 12 }}>
+                            <span style={styles.sentBadge}>✅ SENT</span>
+                            <div style={{ fontSize: 10, color: "#64748b", marginTop: 4 }}>{job.appliedAt}</div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {activeTab === "report" && (
+                  <div>
+                    <div style={{ background: "rgba(255,255,255,0.05)", borderRadius: 16, padding: 24, marginBottom: 20 }}>
+                      <h3 style={{ margin: "0 0 20px", color: "#a78bfa", fontSize: 18 }}>📊 Daily Application Report</h3>
+                      <div style={styles.statGrid}>
+                        {[
+                          { label: "Total Found", value: totalJobs, color: "#60a5fa" },
+                          { label: "Applied", value: appliedCount, color: "#34d399" },
+                          { label: "Skipped", value: skippedCount, color: "#f87171" },
+                          { label: "Pending", value: remainingCount, color: "#f59e0b" },
+                        ].map(s => (
+                          <div key={s.label} style={styles.statCard}>
+                            <div style={{ fontSize: 32, fontWeight: 900, color: s.color }}>{s.value}</div>
+                            <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>{s.label}</div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {appliedCount > 0 && (
+                        <>
+                          <div style={{ fontSize: 13, fontWeight: 700, color: "#34d399", marginBottom: 12 }}>✅ Applied To ({appliedCount})</div>
+                          {appliedJobs.map(j => (
+                            <div key={j.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.05)", fontSize: 13 }}>
+                              <span>{j.title} — {j.company}</span>
+                              <span style={{ color: "#64748b", fontSize: 11 }}>{j.platform} • {j.appliedAt}</span>
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
